@@ -14,7 +14,8 @@ import {
 } from "@react-three/drei";
 
 gsap.registerPlugin(ScrollTrigger);
-import movieNight from "./assets/movie-night.jpg"
+import movieNight from "./assets/movie-night.jpg";
+import romanticBg from "./assets/couple.jpg"; // Add this import
 
 // Starfield Background Component
 const StarBackground = () => {
@@ -39,6 +40,84 @@ const StarBackground = () => {
   );
 };
 
+// Custom Cursor Component
+const CustomCursor = () => {
+  const cursorRef = useRef(null);
+  const cursorDotRef = useRef(null);
+
+  useEffect(() => {
+    const onMouseMove = (e) => {
+      if (cursorRef.current && cursorDotRef.current) {
+        cursorRef.current.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+        cursorDotRef.current.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      }
+    };
+
+    const onMouseDown = () => {
+      if (cursorRef.current) {
+        cursorRef.current.style.transform += " scale(0.8)";
+      }
+    };
+
+    const onMouseUp = () => {
+      if (cursorRef.current) {
+        cursorRef.current.style.transform =
+          cursorRef.current.style.transform.replace(" scale(0.8)", "");
+      }
+    };
+
+    const onMouseOverInteractive = (e) => {
+      if (cursorRef.current) {
+        cursorRef.current.classList.add("cursor-interactive");
+      }
+    };
+
+    const onMouseOutInteractive = (e) => {
+      if (cursorRef.current) {
+        cursorRef.current.classList.remove("cursor-interactive");
+      }
+    };
+
+    // Add event listeners
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("mouseup", onMouseUp);
+
+    // Add events to interactive elements
+    const interactiveElements = document.querySelectorAll(
+      "a, button, .cursor-pointer"
+    );
+    interactiveElements.forEach((el) => {
+      el.addEventListener("mouseover", onMouseOverInteractive);
+      el.addEventListener("mouseout", onMouseOutInteractive);
+    });
+
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("mouseup", onMouseUp);
+
+      interactiveElements.forEach((el) => {
+        el.removeEventListener("mouseover", onMouseOverInteractive);
+        el.removeEventListener("mouseout", onMouseOutInteractive);
+      });
+    };
+  }, []);
+
+  return (
+    <>
+      <div
+        ref={cursorRef}
+        className="fixed w-8 h-8 rounded-full border-2 border-rose-400 pointer-events-none z-50 transition-all duration-100 ease-linear transform -translate-x-1/2 -translate-y-1/2 mix-blend-difference"
+      />
+      <div
+        ref={cursorDotRef}
+        className="fixed w-2 h-2 rounded-full bg-rose-400 pointer-events-none z-50 transition-all duration-100 ease-linear transform -translate-x-1/2 -translate-y-1/2"
+      />
+    </>
+  );
+};
+
 // Custom Phone Model Component
 const PhoneModel = () => {
   return (
@@ -51,7 +130,6 @@ const PhoneModel = () => {
         receiveShadow
       >
         <boxGeometry args={[1.2, 2.6, 0.12]} />
-        {/* <meshStandardMaterial color="#" metalness={0.8} roughness={0.1} /> */}
         {/* Screen */}
         <Html position={[0, 0, 0.066]} transform occlude>
           <div className="w-full h-full rounded-2xl overflow-hidden shadow-xl">
@@ -139,12 +217,14 @@ export default function MovieLanding() {
 
   return (
     <div className="min-h-screen font-sans text-gray-100 antialiased bg-gradient-to-b from-gray-900 via-slate-900 to-gray-900">
+      {/* Custom Cursor */}
+      <CustomCursor />
+
       {/* Starfield background for entire page */}
       <StarBackground />
 
       {/* HERO SECTION */}
       <section className="hero relative h-screen flex items-center overflow-hidden">
-        {/* <div className="absolute inset-0 z-0 bg-gradient-to-b from-transparent via-black/70 to-black/90" /> */}
         <div className="absolute inset-0 z-0">
           <img
             src={movieNight}
@@ -178,14 +258,14 @@ export default function MovieLanding() {
               <motion.button
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.98 }}
-                className="px-8 py-4 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 shadow-xl text-white font-medium text-lg flex items-center gap-2"
+                className="px-8 py-4 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 shadow-xl text-white font-medium text-lg flex items-center gap-2 cursor-pointer"
               >
                 <span>Create Room</span>
                 <span className="text-xl">➡️</span>
               </motion.button>
               <motion.a
                 whileHover={{ x: 6 }}
-                className="text-white/90 flex items-center gap-2 text-lg"
+                className="text-white/90 flex items-center gap-2 text-lg cursor-pointer"
               >
                 Explore features
                 <span className="text-xl">→</span>
@@ -210,7 +290,7 @@ export default function MovieLanding() {
               ].map((item, i) => (
                 <motion.div
                   key={i}
-                  className="flex items-center gap-3 p-3 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10"
+                  className="flex items-center gap-3 p-3 bg-white/5 backdrop-blur-sm rounded-xl border border-white/10 cursor-pointer"
                   whileHover={{
                     y: -5,
                     backgroundColor: "rgba(255,255,255,0.1)",
@@ -280,7 +360,7 @@ export default function MovieLanding() {
               <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2">
                 <motion.button
                   whileHover={{ scale: 1.04 }}
-                  className="px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/20 font-medium flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/20 font-medium flex items-center gap-2 cursor-pointer"
                   onMouseEnter={() => setIsHovered(true)}
                   onMouseLeave={() => setIsHovered(false)}
                 >
@@ -328,6 +408,7 @@ export default function MovieLanding() {
 
       {/* FEATURES GRID */}
       <section className="py-20 section-entrance">
+        <StarBackground />
         <div className="max-w-6xl mx-auto px-6">
           <motion.h3
             className="text-3xl md:text-4xl font-bold mb-12 reveal text-center"
@@ -406,14 +487,14 @@ export default function MovieLanding() {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="px-6 py-3 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 shadow-xl text-white font-medium"
+                className="px-6 py-3 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 shadow-xl text-white font-medium cursor-pointer"
               >
                 Create Room
               </motion.button>
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="px-6 py-3 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/20 font-medium"
+                className="px-6 py-3 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/20 font-medium cursor-pointer"
               >
                 Browse Themes
               </motion.button>
@@ -457,6 +538,16 @@ export default function MovieLanding() {
             viewport={{ once: true }}
           >
             <div className="relative w-full h-96 rounded-3xl overflow-hidden shadow-2xl transform transition-all hover:scale-[1.02]">
+              {/* ADDED BACKGROUND IMAGE */}
+              <img
+                src={romanticBg}
+                alt="Romantic movie night background"
+                className="absolute inset-0 w-full h-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.opacity = 0.15;
+                  console.error("bg load failed", e);
+                }}
+              />
               <div className="absolute inset-0 bg-gradient-to-br from-rose-400/10 via-purple-500/10 to-blue-500/10 z-10" />
               <div className="absolute inset-0 flex items-center justify-center z-20">
                 <div className="text-center">
@@ -490,6 +581,7 @@ export default function MovieLanding() {
 
       {/* PRICING SECTION */}
       <section className="py-20 section-entrance">
+        <StarBackground />
         <div className="max-w-6xl mx-auto px-6 text-center">
           <motion.h3
             className="text-3xl md:text-4xl font-bold mb-4 reveal"
@@ -553,8 +645,8 @@ export default function MovieLanding() {
                 key={i}
                 className={`reveal p-8 rounded-3xl backdrop-blur-md border ${
                   p.popular
-                    ? "border-rose-500/50 shadow-rose-500/20"
-                    : "border-white/10"
+                    ? " relative border-rose-500/50 shadow-rose-500/20 pt-16" // Added pt-16 for popular cards
+                    : "border-white/10 pt-8"
                 } bg-gradient-to-b ${p.color} relative overflow-hidden`}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -562,7 +654,7 @@ export default function MovieLanding() {
                 transition={{ delay: i * 0.1 + 0.4 }}
               >
                 {p.popular && (
-                  <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-rose-500 text-white px-4 py-1 rounded-full text-sm font-bold">
+                  <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-rose-500 text-white px-4 py-1 rounded-full text-sm font-bold z-10">
                     MOST POPULAR
                   </div>
                 )}
@@ -588,7 +680,7 @@ export default function MovieLanding() {
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className={`w-full py-3 rounded-lg font-medium ${
+                  className={`w-full py-3 rounded-lg font-medium cursor-pointer ${
                     p.popular
                       ? "bg-gradient-to-r from-rose-500 to-pink-500 shadow-lg shadow-rose-500/30"
                       : "bg-white/10 backdrop-blur-sm"
@@ -604,6 +696,7 @@ export default function MovieLanding() {
 
       {/* GALLERY SECTION */}
       <section className="py-20 bg-gradient-to-b from-gray-900/50 to-slate-900/50 backdrop-blur-sm section-entrance">
+        <StarBackground />
         <div className="max-w-6xl mx-auto px-6">
           <motion.h3
             className="text-3xl md:text-4xl font-bold mb-12 text-center"
@@ -639,14 +732,14 @@ export default function MovieLanding() {
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="px-4 py-2 rounded-lg bg-white/10 backdrop-blur-sm"
+                      className="px-4 py-2 rounded-lg bg-white/10 backdrop-blur-sm cursor-pointer"
                     >
                       Preview
                     </motion.button>
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="px-4 py-2 rounded-lg bg-gradient-to-r from-rose-500 to-pink-500"
+                      className="px-4 py-2 rounded-lg bg-gradient-to-r from-rose-500 to-pink-500 cursor-pointer"
                     >
                       Join Room
                     </motion.button>
@@ -701,6 +794,7 @@ export default function MovieLanding() {
 
       {/* TESTIMONIALS */}
       <section className="py-20 section-entrance">
+        <StarBackground />
         <div className="max-w-5xl mx-auto px-6">
           <motion.h3
             className="text-3xl md:text-4xl font-bold mb-12 text-center"
@@ -756,6 +850,7 @@ export default function MovieLanding() {
 
       {/* FAQ */}
       <section className="py-20 bg-gradient-to-b from-slate-900/60 to-gray-900/60 backdrop-blur-sm section-entrance">
+        <StarBackground />
         <div className="max-w-4xl mx-auto px-6">
           <motion.h3
             className="text-3xl md:text-4xl font-bold mb-12 text-center"
@@ -816,6 +911,7 @@ export default function MovieLanding() {
 
       {/* CTA */}
       <section className="py-20">
+        <StarBackground />
         <div className="max-w-4xl mx-auto px-6 text-center">
           <motion.div
             className="bg-gradient-to-br from-rose-900/30 via-purple-900/30 to-indigo-900/30 backdrop-blur-sm rounded-3xl p-12 border border-white/10"
@@ -833,7 +929,7 @@ export default function MovieLanding() {
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="px-8 py-4 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 shadow-xl text-white font-bold text-lg"
+              className="px-8 py-4 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 shadow-xl text-white font-bold text-lg cursor-pointer"
             >
               Get Started - It's Free!
             </motion.button>
@@ -843,6 +939,7 @@ export default function MovieLanding() {
 
       {/* Footer */}
       <footer className="py-12 bg-gradient-to-b from-gray-900 to-slate-900 border-t border-white/10">
+        <StarBackground />
         <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
           <div>
             <div className="text-white font-bold text-2xl mb-2">ALKÉ</div>
@@ -851,9 +948,15 @@ export default function MovieLanding() {
             </div>
           </div>
           <div className="flex gap-6">
-            <a className="text-sm hover:text-rose-400 transition">Terms</a>
-            <a className="text-sm hover:text-rose-400 transition">Privacy</a>
-            <a className="text-sm hover:text-rose-400 transition">Contact</a>
+            <a className="text-sm hover:text-rose-400 transition cursor-pointer">
+              Terms
+            </a>
+            <a className="text-sm hover:text-rose-400 transition cursor-pointer">
+              Privacy
+            </a>
+            <a className="text-sm hover:text-rose-400 transition cursor-pointer">
+              Contact
+            </a>
           </div>
           <div className="flex gap-4">
             {["🐦", "📘", "📸", "💼"].map((icon, i) => (
@@ -871,19 +974,56 @@ export default function MovieLanding() {
 
       {/* Custom styles */}
       <style>{`
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+          width: 15px;
+          height: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+          background: rgba(15, 23, 42, 0.5);
+          border-radius: 0px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+          background: linear-gradient(135deg, #7c3aed, #ec4899);
+          border-radius: 0px;
+          border: 2px solid rgba(15, 23, 42, 0.5);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+          background: linear-gradient(135deg, #8b5cf6, #f472b6);
+        }
+        
+        /* Custom Cursor */
+        .cursor-interactive {
+          transform: scale(1.5) !important;
+          background: rgba(236, 72, 153, 0.2) !important;
+          backdrop-filter: blur(2px);
+          border-color: rgba(236, 72, 153, 0.8) !important;
+        }
+        
         @keyframes twinkle {
           0% { opacity: 0.2; }
           50% { opacity: 1; }
           100% { opacity: 0.2; }
         }
+        
         .animate-twinkle {
           animation: twinkle 4s infinite;
         }
+        
         html {
           scroll-behavior: smooth;
+          cursor: none !important;
         }
+        
         body {
           overflow-x: hidden;
+        }
+        
+        a, button, details {
+          cursor: none !important;
         }
       `}</style>
     </div>
